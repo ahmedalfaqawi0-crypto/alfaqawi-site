@@ -1,1 +1,120 @@
-
+<script>
+const WA="972567043330",STORE="الفقعاوي موبايل";
+const F={name:"الاسم",full:"الاسم الرباعي",id:"رقم الهوية",ph:"رقم للتواصل",addr:"عنوان السكن",oo:"رقم Ooredoo المراد شحنه",old:"رقم الشريحة القديمة",why:"سبب الاستبدال",bill:"رقم الفاتورة أو رقم الجوال"};
+const CATS={
+ sp:{n:"فواتير سوبر بلس",f:["name","id","ph"],note:"شامل الضريبة • تفعيل فوري وآمن • بدون ما تطلع من البيت"},
+ wl:{n:"عرض الترحيب",f:["full","id","addr"],note:"للمشتركين الجدد فقط وعند شراء شريحة جديدة • شامل الضريبة"},
+ bd:{n:"باقات شاملة",f:["oo"],note:"لكل الشبكات الفلسطينية"},
+ ms:{n:"رسائل فقط",f:["oo"]},
+ nt:{n:"نت فقط",f:["oo"]},
+ tp:{n:"شحن وتسديد",f:["oo"],note:"طرق الدفع: PalPay + بنك فلسطين + الدفع بالعملة القديمة. الدفع يتم في المحل، ونقبل فئة 100 البني و200 الأحمر و50 الممزقة بنفس السعر."},
+ vp:{n:"أرقام مميزة",f:["name","ph"]},
+ sm:{n:"استبدال شريحة",f:["old","id","why"],note:"بدل فاقد بنفس الرقم. أرسل صورة الهوية على واتساب بعد فتح المحادثة."}
+};
+const I=[
+{c:"sp",t:"سوبر بلس 70",p:"70 ₪",d:"1375 دقيقة + 1375 رسالة + 3 جيجا + 50 دقيقة تجوال محلي"},
+{c:"sp",t:"سوبر بلس 105",p:"105 ₪",b:"الأكثر مبيعاً",d:"1875 دقيقة + 1875 رسالة + 3.75 جيجا + 100 دقيقة تجوال + تخصيص رقم أوريدو لا محدود"},
+{c:"sp",t:"سوبر بلس 145",p:"145 ₪",d:"2750 دقيقة + 2750 رسالة + 5 جيجا + 150 دقيقة تجوال محلي"},
+{c:"wl",t:"عرض الترحيب",p:"20 ₪",d:"375 دقيقة + 375 رسالة + 1 جيجا"},
+{c:"bd",g:"شهرية",t:"باقة 17",p:"17 ₪",d:"155 دقيقة + 0.5 جيجا + 155 رسالة"},
+{c:"bd",g:"شهرية",t:"باقة 37",p:"37 ₪",d:"375 دقيقة + 1 جيجا + 375 رسالة"},
+{c:"bd",g:"شهرية",t:"باقة 50",p:"50 ₪",d:"750 دقيقة + 1.5 جيجا + 750 رسالة"},
+{c:"bd",g:"أسبوعية",t:"باقة 5",p:"5 ₪",d:"35 دقيقة + 25 ميجا + 35 رسالة"},
+{c:"bd",g:"أسبوعية",t:"باقة 13",p:"13 ₪",d:"105 دقيقة + 250 ميجا + 105 رسالة"},
+{c:"bd",g:"أسبوعان",t:"باقة 14",p:"14 ₪",d:"120 دقيقة + 300 ميجا + 120 رسالة (لمدة أسبوعين)"},
+{c:"ms",t:"550 رسالة",p:"5 ₪",d:""},{c:"ms",t:"1500 رسالة",p:"13 ₪",d:""},
+{c:"nt",t:"150 ميجا",p:"3 ₪",d:"أسبوعية"},{c:"nt",t:"400 ميجا",p:"5 ₪",d:"شهرية"},
+{c:"nt",t:"1 جيجا",p:"10 ₪",d:"شهرية"},{c:"nt",t:"1.5 جيجا",p:"15 ₪",d:"شهرية"},{c:"nt",t:"2.5 جيجا",p:"20 ₪",d:"شهرية"},
+...[10,20,30,50,100,200,500].map(v=>({c:"tp",g:"شحن رصيد فوري",t:"شحن "+v+" شيكل",p:v+" ₪",d:""})),
+{c:"tp",g:"تسديد فاتورة",t:"تسديد فاتورة",p:"",d:"أدخل رقم الفاتورة أو رقم الجوال",f:["bill"]},
+...[["0567244405","ذهبي"],["0567266605","ذهبي"],["0567154443","فضي"],["0567255506","فضي"]].map(([n,k])=>({c:"vp",g:"الفئة الأولى – ذهبية وفضية",k,t:n,p:"100 ₪",d:k==="ذهبي"?"":k})),
+...["0566000370","0566000390","0566000380","0566000449"].map(n=>({c:"vp",g:"الفئة الثانية – سلسلة ذهبية 0566000",k:"VIP",t:n,p:"",d:"VIP",})),
+{c:"sm",t:"استبدال شريحة فاقدة",p:"",d:"بنفس الرقم"}
+];
+const S=[["عرض الترحيب: 20 شيكل فقط","375 دقيقة + 375 رسالة + 1 جيجا للمشتركين الجدد","للمشتركين الجدد","wl"],["سوبر بلس 105","1875 دقيقة + 1875 رسالة + 3.75 جيجا","الأكثر مبيعاً","sp"],["باقات شاملة تبدأ من 5 شيكل","دقائق + إنترنت + رسائل لكل الشبكات الفلسطينية","باقات شاملة","bd"],["550 رسالة بـ 5 شيكل فقط","وباقة 1500 رسالة بـ 13 شيكل","رسائل فقط","ms"],["إنترنت يبدأ من 3 شيكل","باقات أسبوعية وشهرية حتى 2.5 جيجا","نت فقط","nt"],["شحن رصيد وتسديد فواتير فوري","ندفع بالعملة القديمة: فئة 100 و200 و50 الممزقة بنفس السعر","شحن وتسديد","tp"],["أرقام مميزة VIP","أرقام ذهبية وفضية من 100 شيكل، احجز رقمك الآن","أرقام مميزة","vp"],["فقدت شريحتك؟","استبدلها بنفس الرقم من المحل بسهولة","استبدال شريحة","sm"]];
+const $=id=>document.getElementById(id);let cat="sp",vf="الكل",cur=null,si=0;
+$("qw").href=`https://wa.me/${WA}?text=${encodeURIComponent("مرحباً "+STORE+"، أرغب بالاستفسار.")}`;
+function banner(){$("bn").innerHTML=S.map((s,i)=>`<div class="slide ${i===si?"on":""}" data-c="${s[3]}"><i>${s[2]}</i><b>${s[0]}</b><span>${s[1]}</span></div>`).join("")+`<div class="dots">${S.map((_,i)=>`<u class="${i===si?"on":""}"></u>`).join("")}</div>`;
+ $("bn").querySelectorAll(".slide").forEach(e=>e.onclick=()=>{cat=e.dataset.c;draw()})}
+setInterval(()=>{si=(si+1)%S.length;banner()},4500);banner();
+function draw(){
+ $("tabs").innerHTML="";Object.entries(CATS).forEach(([k,v])=>{const b=document.createElement("button");b.className="tab";b.textContent=v.n;b.setAttribute("aria-pressed",k===cat&&!$("q").value);b.onclick=()=>{cat=k;$("q").value="";vf="الكل";draw()};$("tabs").appendChild(b)});
+ const q=$("q").value.trim();let h="";
+ if(!q&&CATS[cat].note)h+=`<div class="note">${CATS[cat].note}</div>`;
+ if(!q&&cat==="vp")h+=`<div class="chips">${["الكل","ذهبي","فضي","VIP"].map(x=>`<button class="chip" aria-pressed="${x===vf}" data-v="${x}">${x}</button>`).join("")}</div>`;
+ let g="";
+ I.forEach((it,i)=>{if(q?!(it.t+it.d+it.p+CATS[it.c].n).includes(q):it.c!==cat)return;if(!q&&cat==="vp"&&vf!=="الكل"&&it.k!==vf)return;
+  if(it.g&&it.g!==g){g=it.g;h+=`<h2>${g}</h2>`}
+  h+=`<button class="item" data-i="${i}"><span class="t"><b>${it.t}</b>${it.b?`<span class="bd">${it.b}</span>`:""}<small>${it.d}</small></span><span class="pr">${it.p}</span></button>`});
+ $("main").innerHTML=h||'<div class="note">لا توجد نتائج مطابقة.</div>';
+ $("main").querySelectorAll(".item").forEach(e=>e.onclick=()=>openItem(+e.dataset.i));
+ $("main").querySelectorAll(".chip").forEach(e=>e.onclick=()=>{vf=e.dataset.v;draw()})}
+function openItem(i){cur=I[i];const fs=cur.f||CATS[cur.c].f;$("dt").textContent=cur.t;$("dp").textContent=[cur.p,cur.d].filter(Boolean).join(" – ");
+ $("fs").innerHTML=fs.map(k=>`<label for="f_${k}">${F[k]}</label><input class="f" id="f_${k}" data-k="${k}" ${k==="ph"||k==="oo"||k==="old"?'inputmode="tel"':""}>`).join("");$("dg").showModal()}
+$("cx").onclick=()=>$("dg").close();
+$("send").onclick=()=>{const ins=[...$("fs").querySelectorAll("input")];if(ins.some(e=>!e.value.trim())){ins.find(e=>!e.value.trim()).focus();alert("يرجى تعبئة جميع الحقول");return}
+ const m=`مرحباً ${STORE}،\nأرغب بطلب: ${cur.t}${cur.p?" ("+cur.p+")":""}\nالقسم: ${CATS[cur.c].n}\n`+ins.map(e=>`${F[e.dataset.k]}: ${e.value.trim()}`).join("\n");
+ $("dg").close();location.href=`https://wa.me/${WA}?text=${encodeURIComponent(m)}`};
+$("qc").onclick=e=>{e.preventDefault();$("dc").showModal()};$("cc").onclick=()=>$("dc").close();
+$("q").oninput=draw;draw();
+</script></body></html>
+<script>
+const WA="972567043330",STORE="الفقعاوي موبايل";
+const F={name:"الاسم",full:"الاسم الرباعي",id:"رقم الهوية",ph:"رقم للتواصل",addr:"عنوان السكن",oo:"رقم Ooredoo المراد شحنه",old:"رقم الشريحة القديمة",why:"سبب الاستبدال",bill:"رقم الفاتورة أو رقم الجوال"};
+const CATS={
+ sp:{n:"فواتير سوبر بلس",f:["name","id","ph"],note:"شامل الضريبة • تفعيل فوري وآمن • بدون ما تطلع من البيت"},
+ wl:{n:"عرض الترحيب",f:["full","id","addr"],note:"للمشتركين الجدد فقط وعند شراء شريحة جديدة • شامل الضريبة"},
+ bd:{n:"باقات شاملة",f:["oo"],note:"لكل الشبكات الفلسطينية"},
+ ms:{n:"رسائل فقط",f:["oo"]},
+ nt:{n:"نت فقط",f:["oo"]},
+ tp:{n:"شحن وتسديد",f:["oo"],note:"طرق الدفع: PalPay + بنك فلسطين + الدفع بالعملة القديمة. الدفع يتم في المحل، ونقبل فئة 100 البني و200 الأحمر و50 الممزقة بنفس السعر."},
+ vp:{n:"أرقام مميزة",f:["name","ph"]},
+ sm:{n:"استبدال شريحة",f:["old","id","why"],note:"بدل فاقد بنفس الرقم. أرسل صورة الهوية على واتساب بعد فتح المحادثة."}
+};
+const I=[
+{c:"sp",t:"سوبر بلس 70",p:"70 ₪",d:"1375 دقيقة + 1375 رسالة + 3 جيجا + 50 دقيقة تجوال محلي"},
+{c:"sp",t:"سوبر بلس 105",p:"105 ₪",b:"الأكثر مبيعاً",d:"1875 دقيقة + 1875 رسالة + 3.75 جيجا + 100 دقيقة تجوال + تخصيص رقم أوريدو لا محدود"},
+{c:"sp",t:"سوبر بلس 145",p:"145 ₪",d:"2750 دقيقة + 2750 رسالة + 5 جيجا + 150 دقيقة تجوال محلي"},
+{c:"wl",t:"عرض الترحيب",p:"20 ₪",d:"375 دقيقة + 375 رسالة + 1 جيجا"},
+{c:"bd",g:"شهرية",t:"باقة 17",p:"17 ₪",d:"155 دقيقة + 0.5 جيجا + 155 رسالة"},
+{c:"bd",g:"شهرية",t:"باقة 37",p:"37 ₪",d:"375 دقيقة + 1 جيجا + 375 رسالة"},
+{c:"bd",g:"شهرية",t:"باقة 50",p:"50 ₪",d:"750 دقيقة + 1.5 جيجا + 750 رسالة"},
+{c:"bd",g:"أسبوعية",t:"باقة 5",p:"5 ₪",d:"35 دقيقة + 25 ميجا + 35 رسالة"},
+{c:"bd",g:"أسبوعية",t:"باقة 13",p:"13 ₪",d:"105 دقيقة + 250 ميجا + 105 رسالة"},
+{c:"bd",g:"أسبوعان",t:"باقة 14",p:"14 ₪",d:"120 دقيقة + 300 ميجا + 120 رسالة (لمدة أسبوعين)"},
+{c:"ms",t:"550 رسالة",p:"5 ₪",d:""},{c:"ms",t:"1500 رسالة",p:"13 ₪",d:""},
+{c:"nt",t:"150 ميجا",p:"3 ₪",d:"أسبوعية"},{c:"nt",t:"400 ميجا",p:"5 ₪",d:"شهرية"},
+{c:"nt",t:"1 جيجا",p:"10 ₪",d:"شهرية"},{c:"nt",t:"1.5 جيجا",p:"15 ₪",d:"شهرية"},{c:"nt",t:"2.5 جيجا",p:"20 ₪",d:"شهرية"},
+...[10,20,30,50,100,200,500].map(v=>({c:"tp",g:"شحن رصيد فوري",t:"شحن "+v+" شيكل",p:v+" ₪",d:""})),
+{c:"tp",g:"تسديد فاتورة",t:"تسديد فاتورة",p:"",d:"أدخل رقم الفاتورة أو رقم الجوال",f:["bill"]},
+...[["0567244405","ذهبي"],["0567266605","ذهبي"],["0567154443","فضي"],["0567255506","فضي"]].map(([n,k])=>({c:"vp",g:"الفئة الأولى – ذهبية وفضية",k,t:n,p:"100 ₪",d:k==="ذهبي"?"":k})),
+...["0566000370","0566000390","0566000380","0566000449"].map(n=>({c:"vp",g:"الفئة الثانية – سلسلة ذهبية 0566000",k:"VIP",t:n,p:"",d:"VIP",})),
+{c:"sm",t:"استبدال شريحة فاقدة",p:"",d:"بنفس الرقم"}
+];
+const S=[["عرض الترحيب: 20 شيكل فقط","375 دقيقة + 375 رسالة + 1 جيجا للمشتركين الجدد","للمشتركين الجدد","wl"],["سوبر بلس 105","1875 دقيقة + 1875 رسالة + 3.75 جيجا","الأكثر مبيعاً","sp"],["باقات شاملة تبدأ من 5 شيكل","دقائق + إنترنت + رسائل لكل الشبكات الفلسطينية","باقات شاملة","bd"],["550 رسالة بـ 5 شيكل فقط","وباقة 1500 رسالة بـ 13 شيكل","رسائل فقط","ms"],["إنترنت يبدأ من 3 شيكل","باقات أسبوعية وشهرية حتى 2.5 جيجا","نت فقط","nt"],["شحن رصيد وتسديد فواتير فوري","ندفع بالعملة القديمة: فئة 100 و200 و50 الممزقة بنفس السعر","شحن وتسديد","tp"],["أرقام مميزة VIP","أرقام ذهبية وفضية من 100 شيكل، احجز رقمك الآن","أرقام مميزة","vp"],["فقدت شريحتك؟","استبدلها بنفس الرقم من المحل بسهولة","استبدال شريحة","sm"]];
+const $=id=>document.getElementById(id);let cat="sp",vf="الكل",cur=null,si=0;
+$("qw").href=`https://wa.me/${WA}?text=${encodeURIComponent("مرحباً "+STORE+"، أرغب بالاستفسار.")}`;
+function banner(){$("bn").innerHTML=S.map((s,i)=>`<div class="slide ${i===si?"on":""}" data-c="${s[3]}"><i>${s[2]}</i><b>${s[0]}</b><span>${s[1]}</span></div>`).join("")+`<div class="dots">${S.map((_,i)=>`<u class="${i===si?"on":""}"></u>`).join("")}</div>`;
+ $("bn").querySelectorAll(".slide").forEach(e=>e.onclick=()=>{cat=e.dataset.c;draw()})}
+setInterval(()=>{si=(si+1)%S.length;banner()},4500);banner();
+function draw(){
+ $("tabs").innerHTML="";Object.entries(CATS).forEach(([k,v])=>{const b=document.createElement("button");b.className="tab";b.textContent=v.n;b.setAttribute("aria-pressed",k===cat&&!$("q").value);b.onclick=()=>{cat=k;$("q").value="";vf="الكل";draw()};$("tabs").appendChild(b)});
+ const q=$("q").value.trim();let h="";
+ if(!q&&CATS[cat].note)h+=`<div class="note">${CATS[cat].note}</div>`;
+ if(!q&&cat==="vp")h+=`<div class="chips">${["الكل","ذهبي","فضي","VIP"].map(x=>`<button class="chip" aria-pressed="${x===vf}" data-v="${x}">${x}</button>`).join("")}</div>`;
+ let g="";
+ I.forEach((it,i)=>{if(q?!(it.t+it.d+it.p+CATS[it.c].n).includes(q):it.c!==cat)return;if(!q&&cat==="vp"&&vf!=="الكل"&&it.k!==vf)return;
+  if(it.g&&it.g!==g){g=it.g;h+=`<h2>${g}</h2>`}
+  h+=`<button class="item" data-i="${i}"><span class="t"><b>${it.t}</b>${it.b?`<span class="bd">${it.b}</span>`:""}<small>${it.d}</small></span><span class="pr">${it.p}</span></button>`});
+ $("main").innerHTML=h||'<div class="note">لا توجد نتائج مطابقة.</div>';
+ $("main").querySelectorAll(".item").forEach(e=>e.onclick=()=>openItem(+e.dataset.i));
+ $("main").querySelectorAll(".chip").forEach(e=>e.onclick=()=>{vf=e.dataset.v;draw()})}
+function openItem(i){cur=I[i];const fs=cur.f||CATS[cur.c].f;$("dt").textContent=cur.t;$("dp").textContent=[cur.p,cur.d].filter(Boolean).join(" – ");
+ $("fs").innerHTML=fs.map(k=>`<label for="f_${k}">${F[k]}</label><input class="f" id="f_${k}" data-k="${k}" ${k==="ph"||k==="oo"||k==="old"?'inputmode="tel"':""}>`).join("");$("dg").showModal()}
+$("cx").onclick=()=>$("dg").close();
+$("send").onclick=()=>{const ins=[...$("fs").querySelectorAll("input")];if(ins.some(e=>!e.value.trim())){ins.find(e=>!e.value.trim()).focus();alert("يرجى تعبئة جميع الحقول");return}
+ const m=`مرحباً ${STORE}،\nأرغب بطلب: ${cur.t}${cur.p?" ("+cur.p+")":""}\nالقسم: ${CATS[cur.c].n}\n`+ins.map(e=>`${F[e.dataset.k]}: ${e.value.trim()}`).join("\n");
+ $("dg").close();location.href=`https://wa.me/${WA}?text=${encodeURIComponent(m)}`};
+$("qc").onclick=e=>{e.preventDefault();$("dc").showModal()};$("cc").onclick=()=>$("dc").close();
+$("q").oninput=draw;draw();
+</script></body></html>
